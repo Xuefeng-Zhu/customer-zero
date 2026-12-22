@@ -1,0 +1,123 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: custzero
+    description: Check code changes against curated regression cases in a Jira project.
+    keywords:
+      - regression
+      - testing
+      - Jira
+modules:
+  jira:projectPage:
+    - key: customer-zero-page
+      title: Customer Zero
+      resource: ui
+      layout: blank
+      resolver:
+        function: resolver
+  rovo:mcp:
+    - key: customer-zero-mcp
+      name: Customer Zero
+      tools:
+        - find_customer_regressions
+        - get_reproduction_case
+        - get_customer_contracts
+        - report_test_results
+        - get_change_verdict
+  action:
+    - key: find_customer_regressions
+      name: find_customer_regressions
+      function: find
+      actionVerb: GET
+      description: List visible Done cz-case issue keys and curated titles for a Jira
+        project.
+      inputs:
+        projectKey:
+          title: Project key
+          description: Uppercase Jira project key, for example CZ.
+          type: string
+          required: true
+    - key: get_reproduction_case
+      name: get_reproduction_case
+      function: reproduce
+      actionVerb: GET
+      description: Read one visible curated reproduction case from the selected project.
+      inputs:
+        projectKey:
+          title: Project key
+          description: Uppercase Jira project key.
+          type: string
+          required: true
+        issueKey:
+          title: Issue key
+          description: Full Jira issue key in that project, for example CZ-7.
+          type: string
+          required: true
+    - key: get_customer_contracts
+      name: get_customer_contracts
+      function: contracts
+      actionVerb: GET
+      description: Fetch the current suite with its version, synthetic inputs and
+        expected outputs for testing.
+      inputs:
+        projectKey:
+          title: Project key
+          description: Uppercase Jira project key.
+          type: string
+          required: true
+    - key: report_test_results
+      name: report_test_results
+      function: results
+      actionVerb: UPDATE
+      description: Grade and save the caller's latest test report for this visible
+        suite. Submit only observed redacted results.
+      inputs:
+        projectKey:
+          title: Project key
+          description: Uppercase Jira project key.
+          type: string
+          required: true
+        reportJson:
+          title: Test report
+          description: 'JSON string {"version":"suite
+            version","revision":"commit","observations":[{"key":"CZ-7","actual":"observed
+            value"}]}. Omit untested cases.'
+          type: string
+          required: true
+    - key: get_change_verdict
+      name: get_change_verdict
+      function: verdict
+      actionVerb: GET
+      description: Read the current suite and the caller's latest matching verdict, or
+        null if none matches.
+      inputs:
+        projectKey:
+          title: Project key
+          description: Uppercase Jira project key.
+          type: string
+          required: true
+  function:
+    - key: resolver
+      handler: backend.handler
+    - key: find
+      handler: backend.find_customer_regressions
+    - key: reproduce
+      handler: backend.get_reproduction_case
+    - key: contracts
+      handler: backend.get_customer_contracts
+    - key: results
+      handler: backend.report_test_results
+    - key: verdict
+      handler: backend.get_change_verdict
+resources:
+  - key: ui
+    path: static/dist
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+  content:
+    styles:
+      - unsafe-inline

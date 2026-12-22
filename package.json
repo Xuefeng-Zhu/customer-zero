@@ -1,0 +1,51 @@
+{
+  "name": "customer-zero",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build --base=./ --outDir static/dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "forge": "forge",
+    "check": "npm test && npm run build",
+    "preview:offline": "node scripts/preview.mjs",
+    "test:browser": "node scripts/accept-browser.mjs",
+    "test:runner": "node scripts/accept-runner.mjs",
+    "pack:runner": "node scripts/pack-runner.mjs"
+  },
+  "dependencies": {
+    "@atlaskit/badge": "^22.0.1",
+    "@atlaskit/button": "^25.8.6",
+    "@atlaskit/code": "^20.1.0",
+    "@atlaskit/css-reset": "^8.4.11",
+    "@atlaskit/empty-state": "^12.2.5",
+    "@atlaskit/heading": "^8.0.1",
+    "@atlaskit/icon": "^38.5.1",
+    "@atlaskit/lozenge": "^17.0.15",
+    "@atlaskit/primitives": "^23.2.0",
+    "@atlaskit/section-message": "^10.3.1",
+    "@atlaskit/tabs": "^21.3.2",
+    "@atlaskit/textarea": "^11.0.2",
+    "@atlaskit/tokens": "^20.17.0",
+    "@atlaskit/tooltip": "^24.4.11",
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/resolver": "^2.0.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@forge/cli": "16.2.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "vitest": "^4.1.0"
+  }
+}

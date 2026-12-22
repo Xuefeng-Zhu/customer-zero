@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Zero · MCP client</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111d32;font:18px/1.38 -apple-system,BlinkMacSystemFont,Arial;color:#172b4d}
+header,section,.row,.bar,nav div,.end{display:flex;align-items:center}
+header{padding:0 38px;height:80px;gap:16px;color:white}
+header img{width:44px;border-radius:11px}b{font-weight:650}
+header b{font-size:23px}header span{color:#bdd0ea}header small{font-size:16px;color:#83f6c7;margin-left:auto}
+main{background:white;height:540px;display:grid;grid-template-columns:285px 1fr}
+nav{background:#f5f7fb;border-right:1px solid #dce2ed;padding:30px 18px}
+nav small,.cap{display:block;color:#50617d;font-size:14px;font-weight:650;letter-spacing:1px;text-transform:uppercase}
+nav small{margin:0 13px 19px}
+nav div{padding:13px 12px;gap:12px;font-size:17px;font-weight:530;color:#536383;margin:6px 0;border-radius:7px}
+nav i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e5eaf3;font-size:15px;font-weight:700;font-style:normal}
+nav .active{background:#dfebff;color:#0747a6}nav .active i{color:white;background:#0c66e4}
+nav .done i{background:#d8f5ea;color:#13664c}
+aside{margin:29px 14px 0;font-size:15px;color:#44546f;line-height:1.6}
+article{padding:28px 39px 20px}
+section{justify-content:space-between;height:48px}h1{font-size:29px;letter-spacing:-.7px;margin:0}
+button{padding:12px 20px;border:none;border-radius:7px;color:white;background:#0c66e4;font-size:17px;font-weight:600;cursor:pointer}
+button:hover{background:#0052bc}button:disabled{background:#edf1f7;color:#44546f}
+#cmd{margin:19px 0 21px;background:#16253e;color:#f4f7fc;border-radius:9px;padding:18px 20px;height:99px}
+code,pre{font:17px/1.5 "SFMono-Regular",Menlo,monospace}#cmd code{display:block;font-size:18px;white-space:pre-wrap}
+#cmd span{color:#86d7ff;font-weight:bold}#cmd .args{color:#b4c8e6;margin-top:5px}
+.bar{justify-content:space-between;height:25px;margin-bottom:13px}.bar small{color:#16654d;font-weight:600;font-size:16px}
+.row{border-bottom:1px solid #dce2ed;min-height:48px;gap:24px}.row b{width:133px;color:#0b54b1}
+.row span{margin-left:auto}pre{font-size:18px;background:#f4f6fa;color:#153861;border-radius:8px;padding:15px 21px;margin:0}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{font-size:15px;color:#536383;font-weight:600}
+td,th{border-bottom:1px solid #dce2ed;padding:12px 10px}
+td:first-child{font-weight:650;color:#0b54b1}td code{font-size:16px}
+.end{font-size:18px;margin-top:19px;gap:14px}
+.tag{color:#27466d;font-size:14px;letter-spacing:.3px;font-weight:650;padding:4px 9px;border-radius:5px;background:#e8eef7}
+.pass{background:#dcf7e9;color:#086346}.fail{background:#ffe9e4;color:#ae2a19}
+#out{height:245px}.hello{font-size:21px;line-height:1.65;max-width:750px;padding-top:20px}
+</style>
+<header><img src="../../assets/customer-zero.png" alt=""><b>Customer Zero</b><span>/</span><span>Local MCP client</span><small id="connection"></small></header>
+<main>
+<nav><small>Session activity</small>
+<div><i>1</i>Discover tools</div><div><i>2</i>Find Jira cases</div><div><i>3</i>Inspect MOBL-61</div><div><i>4</i>Fetch test suite</div><div><i>5</i>Run local code</div><div><i>6</i>Read Forge verdict</div>
+<aside>Jira project <b>MOBL</b><br>Development · Synthetic cases<br>Read-only session</aside></nav>
+<article><section><h1>Which customer fixes could break?</h1><button>List tools →</button></section>
+<div id="cmd"></div>
+<div class="bar"><div class="cap">Connection</div><small id="status"></small></div>
+<div id="out"><div class="hello">Ask Jira for resolved cases. Run the old and fixed CSV exporters on the same inputs. Compare the results with the report already in Forge.</div></div>
+</article></main>
+<script>
+const $=s=>document.querySelector(s);
+const titles=['Tools on this installation','Resolved customer cases','Keep the leading zeros','Inputs from Jira','Same inputs, two CSV exporters','Saved result in Forge'];
+const actions=['List tools','Find cases','Inspect case','Fetch suite','Run locally','Read verdict'];
+const clean=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const table=(labels,rows)=>'<table><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const line=(label,v)=>'<div class="row"><b>'+clean(label)+'</b>'+clean(v)+'</div>';
+const chip=(s,t='')=>'<span class="tag '+t+'">'+clean(s)+'</span>';
+const code=v=>'<code>'+clean(v)+'</code>';
+const cmd=(name,first,second)=>{$('#cmd').innerHTML='<code><span>'+clean(name)+'</span>  '+clean(first)+'</code><code class="args">'+clean(second)+'</code>'};
+window.start=(host,live)=>{
+  $('#connection').textContent=live?'●  Connected   /   '+host:'●  Local rehearsal   /   No network';
+  cmd('MCP',live?host:'In-memory fixture',live?'Streamable HTTP   ·   OAuth   ·   Forge development':'Synthetic test run');
+};
+let step=-1;
+$('button').onclick=async()=>{
+  ++step;
+  const button=$('button');
+  button.disabled=true;
+  button.textContent=step===4?'Running…':'Requesting…';
+  document.querySelectorAll('nav div').forEach((d,i)=>{d.className=i===step?'active':i<step?'done':'';if(i<step)d.querySelector('i').textContent='✓'});
+  $('h1').textContent=titles[step];
+  const req=await window.getRequest();
+  cmd(req.method,req.name,req.args);
+  $('.cap').textContent=step===4?'Local output':'MCP response';
+  $('#status').textContent='';
+  $('#out').textContent='Waiting for result…';
+  const {data:d,ms}=await window.executeRequest();
+  $('#status').textContent=(step===4?'Completed':'Received')+' in '+ms+' ms';
+  let html='';
+  if(step===0)html=d.map(n=>'<div class="row">'+code(n)+chip(n.startsWith('report_test_results')?'WRITE · NOT CALLED':'READ',n.startsWith('report_test_results')?'':'pass')+'</div>').join('');
+  if(step===1)html=d.map(c=>line(c.key,c.title)).join('')+'<div class="end">'+chip(d.length+' cases')+'Done issues with the cz-case label</div>';
+  if(step===2)html='<pre>'+clean('{\n'+Object.entries(d).map(([k,v])=>'  '+JSON.stringify(k)+': '+JSON.stringify(v)).join(',\n')+'\n}')+'</pre>';
+  if(step===3)html=table(['Jira issue','Input','Expected'],d.cases.map(c=>[clean(c.key),code(c.input.value),code(c.expected)]))+'<div class="end">Suite '+code(d.version)+'</div>';
+  if(step===4)html=table(['Jira issue','Expected','Before','After'],d.before.rows.map((r,i)=>[clean(r.key),code(r.expected),code(r.actual),code(d.after.rows[i].actual)]))+'<div class="end">'+chip(d.before.passed+'/2 BEFORE','fail')+chip(d.after.passed+'/2 AFTER','pass')+'Local only · No report sent</div>';
+  if(step===5)html=table(['Jira issue','Expected','Actual','Result'],d.latest.rows.map(r=>[clean(r.key),code(r.expected),code(r.actual),chip(r.status.toUpperCase(),r.status)]))+'<div class="end">'+chip(d.latest.passed+'/2 PASSED','pass')+'Revision '+code(d.latest.revision)+' · Same suite '+code(d.suite.version)+'</div>';
+  $('#out').innerHTML=html;
+  button.disabled=step===5;
+  button.textContent=step===5?'Verified ✓':actions[step+1]+' →';
+  window.finishedStep=step;
+};
+</script></html>

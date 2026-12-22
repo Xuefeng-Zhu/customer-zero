@@ -1,0 +1,14 @@
+{
+  "version": "cz1-8ebc65ca5e9b6505",
+  "revision": "after",
+  "observations": [
+    {
+      "key": "MOBL-61",
+      "actual": "00009021"
+    },
+    {
+      "key": "MOBL-62",
+      "actual": "2026-12-22"
+    }
+  ]
+}

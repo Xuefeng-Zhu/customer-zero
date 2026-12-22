@@ -1,0 +1,20 @@
+node_modules/
+static/dist/
+.forge/
+.playwright/
+.env*
+*.log
+.DS_Store
+build/
+
+# Local Forge registration and submission records
+/manifest.yml
+/.devpost-hackathon-state.json
+/devpost-submission.md
+/install-link.txt
+
+# Local test inputs and reports
+/suite.json
+/before.json
+/after.json
+/report.json
